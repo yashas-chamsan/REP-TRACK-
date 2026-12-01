@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="description" content="Your weekly workout checklist and progress tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Lift Log — Weekly Workout</title>
+<style>
+:root{--bg:#0d0f13;--panel:#171a21;--panel2:#20242d;--line:#2b303b;--text:#f4f5f7;--muted:#9ba3b2;--accent:#c5f36b;--accent2:#a9db4f;--danger:#ffb0a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
+header{padding:24px 2px 18px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:.16em;font-weight:800;color:var(--accent)}.date{color:var(--muted);font-size:12px}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:12px 0 7px}.sub{color:var(--muted);margin:0 0 20px}
+.summary{background:linear-gradient(135deg,#202a1a,#171d18);border:1px solid #39482b;border-radius:20px;padding:18px;margin-bottom:18px}
+.summary-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{color:#c3d6a8;text-transform:uppercase;font-size:10px;letter-spacing:.13em;font-weight:800}.big{font-size:28px;font-weight:800;letter-spacing:-.04em}.track{height:8px;border-radius:20px;background:#394333;margin-top:12px;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:18px 0 20px}.day{border:1px solid var(--line);background:var(--panel);border-radius:13px;color:var(--muted);padding:10px 2px;text-align:center;min-width:0}.day b{display:block;color:var(--text);font-size:12px}.day small{font-size:10px}.day.active{border-color:var(--accent);background:#222b1a}.day.done{color:var(--accent)}.day.done b:after{content:" ✓";color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:18px;margin-bottom:14px}.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card h2{font-size:19px;letter-spacing:-.025em;margin:0 0 3px}.muscles{font-size:12px;color:var(--muted)}.pill{white-space:nowrap;background:var(--panel2);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:11px}.exercise{padding:15px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border-bottom:0;padding-bottom:0}.ex-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.ex-name{font-weight:650}.scheme{color:var(--muted);font-size:12px;white-space:nowrap}.sets{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.set{border:1px solid var(--line);background:#11141a;color:var(--muted);border-radius:10px;padding:8px 11px;min-width:48px}.set.checked{background:#28351d;border-color:#66833d;color:var(--accent)}.set:focus-visible,.day:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.set span{font-size:11px}.note{background:#211d19;border:1px solid #49392c;color:#e8c6a7;border-radius:14px;padding:13px 14px;font-size:12px;margin:14px 0}.actions{display:flex;gap:9px;margin:16px 0}.action{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:11px;font-size:12px}.action.primary{background:var(--accent);border-color:var(--accent);color:#18200e;font-weight:800}.footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 0 4px}.rest{text-align:center;padding:24px 10px}.rest .emoji{font-size:35px}.rest p{color:var(--muted);max-width:390px;margin:8px auto 0}.timer{display:flex;align-items:center;gap:8px}.timer strong{font-variant-numeric:tabular-nums}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.week{gap:10px}.day{padding:12px 4px}.card{padding:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">LIFT LOG</div><div class="date" id="today"></div></header>
+<h1>Your week.<br>One set at a time.</h1>
+<p class="sub">Stay consistent. Track every rep. Keep showing up.</p>
+<section class="summary">
+ <div class="summary-top"><div><div class="eyebrow">Weekly progress</div><div class="big" id="weekPercent">0%</div></div><div style="text-align:right"><div class="eyebrow">Sets completed</div><div class="big" id="weekCount">0/0</div></div></div>
+ <div class="track"><div class="fill" id="weekFill"></div></div>
+</section>
+<nav class="week" id="weekNav" aria-label="Choose workout day"></nav>
+<div id="content"></div>
+<div class="actions"><button class="action" id="resetDay">Reset this day</button><button class="action" id="resetWeek">Reset whole week</button><button class="action primary" id="timerBtn">⏱ Rest timer · 90s</button></div>
+<div class="footer">Your progress is saved on this device · Keep your form controlled.</div>
+</div>
+<script>
+const workouts=[
+{day:"MONDAY",short:"MON",title:"Push day",muscles:"Chest · Shoulders · Triceps · Calves",items:[["Seated chest press",3,"10"],["Incline dumbbell press",2,"10"],["Pec deck",2,"12"],["Seated lateral raises",2,"15"],["Supported shoulder press",2,"10"],["Triceps pushdown",2,"12"],["Calf raises",2,"15"]]},
+{day:"TUESDAY",short:"TUE",title:"Lower body + core",muscles:"Quads · Hamstrings · Glutes · Core",items:[["Leg extension",2,"12"],["Seated leg curl",2,"12"],["Supported split squat",2,"8"],["Glute bridge",2,"12"],["Bird dog",2,"8"],["Side plank",2,"20 sec"],["Calf raises",2,"15"]]},
+{day:"WEDNESDAY",short:"WED",title:"Pull day",muscles:"Back · Biceps · Rear delts · Forearms",items:[["Lat pulldown",3,"10"],["Chest-supported row",3,"10"],["Seated cable row",2,"12"],["Reverse pec deck",2,"12"],["Dumbbell curls",2,"12"],["Hammer curls",2,"12"],["Wrist curls",2,"15"]]},
+{day:"THURSDAY",short:"THU",title:"Upper body mix",muscles:"Chest · Back · Shoulders · Arms",items:[["Machine chest press",2,"12"],["Chest-supported row",2,"12"],["Lat pulldown",2,"12"],["Lateral raises",3,"15"],["Rear delt fly",2,"15"],["Cable biceps curls",2,"12"],["Triceps pushdown",2,"12"]]},
+{day:"FRIDAY",short:"FRI",title:"Lower body",muscles:"Quads · Hamstrings · Glutes · Calves",items:[["Leg extension",2,"12"],["Seated leg curl",2,"12"],["Supported step-ups",2,"8"],["Calf raises",2,"15"],["Tibialis raises",2,"15"]]},
+{day:"SATURDAY",short:"SAT",title:"Volleyball + mobility",muscles:"Skill · Movement · Mobility",special:"volleyball"},
+{day:"SUNDAY",short:"SUN",title:"Complete recovery",muscles:"Rest · Recover · Reset",special:"rest"}
+];
+const key="lift-log-v1";let state={};try{state=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+let selected=new Date().getDay(); selected=selected===0?6:selected-1;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(key,JSON.stringify(state));render()}
+function totalFor(w){return w.items?w.items.reduce((a,x)=>a+x[1],0):0}
+function countFor(i){return (state[i]||[]).filter(Boolean).length}
+function completed(i){let t=totalFor(workouts[i]);return t>0&&countFor(i)===t}
+function render(){
+ const total=workouts.reduce((a,w)=>a+totalFor(w),0),done=workouts.reduce((a,w,i)=>a+countFor(i),0);
+ $("weekPercent").textContent=Math.round(done/total*100)+"%";$("weekCount").textContent=done+"/"+total;$("weekFill").style.width=(done/total*100)+"%";
+ $("weekNav").innerHTML=workouts.map((w,i)=>`<button class="day ${i===selected?'active':''} ${completed(i)?'done':''}" data-day="${i}"><b>${w.short}</b><small>${w.special==='rest'?'REST':w.special==='volleyball'?'PLAY':countFor(i)+'/'+totalFor(w)}</small></button>`).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{selected=+b.dataset.day;render()}));
+ const w=workouts[selected];
+ if(w.special==="rest"){$("content").innerHTML=`<section class="card rest"><div class="emoji">🌿</div><h2>Complete recovery</h2><p>No structured training today. Eat well, hydrate, get enough sleep and let your body adapt. Recovery is part of the plan.</p></section>`}
+ else if(w.special==="volleyball"){$("content").innerHTML=`<section class="card"><div class="card-head"><div><h2>${w.title}</h2><div class="muscles">${w.muscles}</div></div><span class="pill">ACTIVE DAY</span></div><div class="note">Keep jumping intensity appropriate for your back clearance. Prioritize a thorough warm-up, controlled mobility and pain-free movement. Stop if back pain returns.</div><p style="color:var(--muted);font-size:13px;margin-bottom:0">No set checklist today — focus on skill, movement quality and enjoying the game.</p></section>`}
+ else {$("content").innerHTML=`<section class="card"><div class="card-head"><div><h2>${w.title}</h2><div class="muscles">${w.muscles}</div></div><span class="pill">${countFor(selected)}/${totalFor(w)} SETS</span></div>${w.items.map((it,j)=>{let done=(state[selected]||[]);return `<div class="exercise"><div class="ex-top"><div class="ex-name">${it[0]}</div><div class="scheme">${it[1]} × ${it[2]}</div></div><div class="sets">${Array.from({length:it[1]},(_,s)=>`<button class="set ${done[j*it[1]+s]?'checked':''}" data-set="${j*it[1]+s}" aria-pressed="${!!done[j*it[1]+s]}">${done[j*it[1]+s]?'✓ ':'Set '}${s+1}</button>`).join("")}</div></div>`}).join("")}</section>`}
+ document.querySelectorAll("[data-set]").forEach(b=>b.addEventListener("click",()=>{let a=state[selected]||[];let n=+b.dataset.set;a[n]=!a[n];state[selected]=a;save()}));
+ $("resetDay").disabled=!!w.special;$("resetDay").style.opacity=w.special?".4":"1";
+}
+$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+$("resetDay").onclick=()=>{if(confirm("Clear all set checkmarks for this day?")){delete state[selected];save()}};
+$("resetWeek").onclick=()=>{if(confirm("Clear all workout progress for the whole week?")){state={};save()}};
+let timer=null,remaining=90;
+$("timerBtn").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("timerBtn").textContent="⏱ Rest timer · 90s";return}remaining=90;$("timerBtn").textContent="Rest: 90s · tap to stop";timer=setInterval(()=>{remaining--;$("timerBtn").textContent=`Rest: ${remaining}s · tap to stop`;if(remaining<=0){clearInterval(timer);timer=null;$("timerBtn").textContent="✓ Rest complete · 90s";if(navigator.vibrate)navigator.vibrate([180,80,180])}},1000)};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body></html>
